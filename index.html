@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChronicCare AI - Intelligent Chronic Care Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f1419;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+        }
+        
+        .navbar {
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            padding: 20px 30px;
+            background: rgba(20, 25, 35, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            border-radius: 20px;
+            font-size: 12px;
+            color: #22c55e;
+        }
+        
+        .main-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+        
+        .panel {
+            background: rgba(20, 25, 35, 0.9);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .panel h2 {
+            font-size: 20px;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b0b0b0;
+            font-weight: 500;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(50, 60, 85, 0.6);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        
+        input::placeholder, textarea::placeholder {
+            color: #666;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            background: rgba(50, 60, 85, 0.9);
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+        }
+        
+        .submit-btn:disabled {
+            background: #444;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .reset-btn {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #6366f1;
+        }
+        
+        .reset-btn:hover {
+            background: rgba(99, 102, 241, 0.2);
+        }
+        
+        .result {
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: slideIn 0.4s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-item {
+            margin-bottom: 22px;
+            padding: 16px;
+            background: rgba(99, 102, 241, 0.05);
+            border-left: 3px solid #6366f1;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .result-item::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .result-item::-webkit-scrollbar-track {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 4px;
+        }
+        
+        .result-item::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 4px;
+        }
+        
+        .result-item::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.7);
+        }
+        
+        .scrollable-box {
+            padding: 16px;
+            background: rgba(99, 102, 241, 0.05);
+            border-left: 3px solid #6366f1;
+            border-radius: 6px;
+            max-height: 600px;
+            overflow-y: auto;
+            margin-bottom: 22px;
+        }
+        
+        .scrollable-box::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .scrollable-box::-webkit-scrollbar-track {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 4px;
+        }
+        
+        .scrollable-box::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.6);
+            border-radius: 4px;
+        }
+        
+        .scrollable-box::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.8);
+        }
+        
+        .scrollable-box strong {
+            color: #6366f1;
+            display: block;
+            margin-bottom: 12px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            background: rgba(99, 102, 241, 0.05);
+            padding: 8px 0;
+        }
+        
+        .scrollable-box p {
+            color: #d0d0d0;
+            line-height: 1.7;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .result-item p {
+            color: #d0d0d0;
+            line-height: 1.7;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .confidence-bar {
+            margin-top: 8px;
+            width: 100%;
+            height: 6px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #22c55e 0%, #6366f1 100%);
+            transition: width 0.6s ease;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(99, 102, 241, 0.2);
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            color: #f87171;
+            padding: 14px;
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            font-size: 13px;
+        }
+        
+        .error.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .success {
+            color: #22c55e;
+            padding: 14px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            font-size: 13px;
+        }
+        
+        .success.show {
+            display: block;
+        }
+        
+        .section-divider {
+            height: 1px;
+            background: rgba(99, 102, 241, 0.1);
+            margin: 25px 0;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat {
+            padding: 15px;
+            background: rgba(99, 102, 241, 0.05);
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #6366f1;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-wrapper {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .navbar {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">
+            🏥 ChronicCare AI
+        </div>
+        <div class="status-badge">● Connected</div>
+    </div>
+
+    <div class="main-wrapper">
+        <!-- Left Panel: Input Form -->
+        <div class="panel">
+            <h2>📋 Patient Assessment</h2>
+            
+            <form id="consultForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Patient ID</label>
+                        <input type="text" id="patientId" placeholder="PAT001" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="patientAge" placeholder="65" min="0" max="150" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Patient Name</label>
+                    <input type="text" id="patientName" placeholder="John Doe" required>
+                </div>
+                
+                <div class="section-divider"></div>
+                
+                <div class="form-group">
+                    <label>🔴 Chronic Conditions</label>
+                    <textarea id="conditions" placeholder="Type 2 Diabetes, Hypertension, Heart Disease"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>💊 Current Medications</label>
+                    <textarea id="medications" placeholder="Metformin, Lisinopril, Atorvastatin"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>📊 Recent Vitals</label>
+                    <input type="text" id="vitals" placeholder="BP: 140/90, HR: 78, Blood Sugar: 185" required>
+                </div>
+                
+                <div class="section-divider"></div>
+                
+                <div class="form-group">
+                    <label>⚠️ Clinical Concern/Query</label>
+                    <textarea id="query" placeholder="Patient experiencing fatigue and occasional dizziness" required></textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="submit-btn">Analyze & Get Care Plan</button>
+                    <button type="reset" class="reset-btn">Clear</button>
+                </div>
+                
+                <div class="success" id="success">✓ Request processing...</div>
+                <div class="error" id="error"></div>
+            </form>
+        </div>
+
+        <!-- Right Panel: Results -->
+        <div class="panel">
+            <h2>🎯 AI Care Plan Analysis</h2>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="color: #888;">Analyzing patient data with AI...</p>
+            </div>
+            
+            <div class="result" id="result">
+                <div class="result-item">
+                    <strong>📌 Diagnosis Reasoning</strong>
+                    <p id="reasoning"></p>
+                </div>
+                
+                <div class="scrollable-box">
+                    <strong>⚡ Immediate Action Required</strong>
+                    <p id="action"></p>
+                </div>
+                
+                <div class="result-item">
+                    <strong>📈 Long-term Care Adjustment</strong>
+                    <p id="adjustment"></p>
+                </div>
+                
+                <div class="section-divider"></div>
+                
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="confidence">--</div>
+                        <div class="stat-label">Confidence Score</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="severity">--</div>
+                        <div class="stat-label">Severity Level</div>
+                    </div>
+                </div>
+                
+                <div class="result-item" style="margin-top: 20px;">
+                    <strong>📚 Clinical References</strong>
+                    <p id="citations"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('consultForm');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const errorDiv = document.getElementById('error');
+        const successDiv = document.getElementById('success');
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            errorDiv.classList.remove('show');
+            successDiv.classList.remove('show');
+            result.classList.remove('show');
+            loading.classList.add('show');
+            successDiv.classList.add('show');
+            
+            const conditions = document.getElementById('conditions').value
+                .split(',')
+                .map(c => c.trim())
+                .filter(c => c);
+            
+            const medications = document.getElementById('medications').value
+                .split(',')
+                .map(m => m.trim())
+                .filter(m => m);
+            
+            const requestData = {
+                patient_profile: {
+                    patient_id: document.getElementById('patientId').value,
+                    name: document.getElementById('patientName').value,
+                    age: parseInt(document.getElementById('patientAge').value),
+                    chronic_conditions: conditions.length > 0 ? conditions : ["None reported"],
+                    current_medications: medications.length > 0 ? medications : ["None reported"],
+                    recent_vitals: document.getElementById('vitals').value
+                },
+                query: document.getElementById('query').value
+            };
+            
+            try {
+                const response = await fetch('http://localhost:8000/consult', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                const data = await response.json();
+                
+                document.getElementById('reasoning').textContent = data.diagnosis_reasoning || 'Analysis pending...';
+                document.getElementById('action').textContent = data.immediate_action || 'Awaiting physician review';
+                document.getElementById('adjustment').textContent = data.long_term_adjustment || 'Standard monitoring protocol';
+                
+                const confidence = (data.confidence_score * 100).toFixed(0);
+                document.getElementById('confidence').textContent = confidence + '%';
+                
+                document.getElementById('severity').textContent = data.severity_level || 'Moderate';
+                
+                document.getElementById('citations').textContent = (data.citations || ['Clinical Database']).join('\n');
+                
+                loading.classList.remove('show');
+                result.classList.add('show');
+                successDiv.textContent = '✓ Analysis complete!';
+                
+                // Scroll to results
+                setTimeout(() => {
+                    document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+                }, 300);
+            } catch (error) {
+                loading.classList.remove('show');
+                errorDiv.textContent = '❌ Error: ' + error.message;
+                errorDiv.classList.add('show');
+                successDiv.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
